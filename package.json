@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsc test.ts --outDir node_modules/.cache/test --module commonjs --target es2022 --strict --esModuleInterop --skipLibCheck && node node_modules/.cache/test/test.js"
   },
   "dependencies": {
     "next": "16.5.3",
