@@ -92,6 +92,12 @@ export function Field({ label, ...props }: { label: string } & ComponentProps<"i
   );
 }
 
+export function NewPasswordField(props: ComponentProps<typeof Field>) {
+  return (
+    <Field type="password" minLength={8} pattern="[ -~]+" title="English letters, numbers and symbols only" autoComplete="new-password" {...props} />
+  );
+}
+
 /** Text field that drops anything but a number while typing. */
 export function NumberField({ digits, ...props }: { digits: number } & ComponentProps<typeof Field>) {
   return (

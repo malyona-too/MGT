@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { signOut } from "@/controllers/useAccount";
 import { Icon, type IconName } from "./ui/Icon";
 
 const menu: { label: string; icon: IconName; href: string; match: string[] }[] = [
@@ -12,7 +14,7 @@ const menu: { label: string; icon: IconName; href: string; match: string[] }[] =
 
 const item = "flex h-11 items-center gap-3 rounded-lg px-4";
 
-export function Sidebar() {
+export function Sidebar({ name }: { name: ReactNode }) {
   const pathname = usePathname();
   return (
     <aside className="flex shrink-0 flex-col bg-accent p-4 text-canvas md:sticky md:top-0 md:h-screen md:w-60 md:pt-10 md:pb-10">
@@ -20,8 +22,8 @@ export function Sidebar() {
         <span className="grid size-[35px] place-items-center rounded-[9px] bg-canvas text-accent">
           <Icon name="brand" />
         </span>
-        <div>
-          <p className="text-[19px] leading-[23px] font-bold">USER</p>
+        <div className="min-w-0">
+          <p className="truncate text-[19px] leading-[23px] font-bold uppercase">{name}</p>
           <p className="text-[10px] leading-3 font-semibold">MALYONA GYM TRACKER</p>
         </div>
       </div>
@@ -37,11 +39,10 @@ export function Sidebar() {
           );
         })}
       </nav>
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the full page load clears this user's data from memory */}
-      <a href="/" className={`${item} mt-4 border-[1.5px] border-canvas font-semibold md:mt-auto`}>
+      <button type="button" onClick={signOut} className={`${item} mt-4 border-[1.5px] border-canvas font-semibold md:mt-auto`}>
         <Icon name="logout" />
         Log out
-      </a>
+      </button>
     </aside>
   );
 }

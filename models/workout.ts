@@ -1,3 +1,5 @@
+import { isDate } from "../lib/date";
+
 export const MUSCLE_GROUPS = ["Chest", "Back", "Legs", "Shoulder", "Biceps", "Triceps", "Abs"] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
@@ -10,6 +12,25 @@ export type Entry = {
   reps: number;
   sets: number;
 };
+/** An entry without an id is not saved yet. */
+export type NewEntry = Omit<Entry, "id"> & { id?: string };
+
+const isCount = (value: unknown) => Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 99;
+
+/** Same limits as the form. */
+export const isEntry = ({ id, date, exercise, weight, reps, sets }: NewEntry) =>
+  (id === undefined || typeof id === "string") &&
+  typeof date === "string" && isDate(date) &&
+  typeof exercise === "string" &&
+  typeof weight === "number" && weight >= 0 && weight < 1000 && Number.isInteger(weight * 4) &&
+  isCount(reps) && isCount(sets);
+
+/** English letters, numbers, spaces and - ' ( ) / . & + only. Also the form's pattern, so - ( ) / need the backslash. */
+export const NAME_PATTERN = String.raw`[A-Za-z0-9 '.&+\(\)\/\-]+`;
+const nameRule = new RegExp(`^${NAME_PATTERN}$`);
+
+export const isExercise = ({ name, group }: Exercise) =>
+  typeof name === "string" && nameRule.test(name) && name.trim() !== "" && name.length <= 50 && MUSCLE_GROUPS.includes(group);
 
 /** Muscle groups trained on a date, in MUSCLE_GROUPS order. */
 export function groupsOn(entries: Entry[], exercises: Exercise[], date: string) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, use, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { browser } from "react-dom";
+import { authClient } from "@/lib/auth-client";
 import { today } from "@/lib/date";
 import type { Entry, Exercise } from "@/models/workout";
 
@@ -11,29 +12,16 @@ function onTabReturn(update: () => void) {
   return () => document.removeEventListener("visibilitychange", update);
 }
 
-function useStore() {
-  // shortcut: changes live in memory and are lost on reload, replace with API calls when the backend exists
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const [exercises, setExercises] = useState<Exercise[]>([]);
+type Data = { userId: string; entries: Entry[]; exercises: Exercise[] };
 
-  return {
-    today: useSyncExternalStore(onTabReturn, today),
-    entries,
-    exercises,
-    saveEntry: (entry: Entry) =>
-      setEntries((all) =>
-        all.some((e) => e.id === entry.id) ? all.map((e) => (e.id === entry.id ? entry : e)) : [...all, entry],
-      ),
-    deleteEntry: (id: string) => setEntries((all) => all.filter((e) => e.id !== id)),
-    addExercise: (exercise: Exercise) => setExercises((all) => [...all, exercise]),
-  };
-}
+const WorkoutContext = createContext<(Data & { today: string }) | null>(null);
 
-const WorkoutContext = createContext<ReturnType<typeof useStore> | null>(null);
-
-export function WorkoutProvider({ children }: { children: ReactNode }) {
+export function WorkoutProvider({ userId, entries, exercises, children }: Data & { children: ReactNode }) {
   use(browser("Today depends on the user's time zone."));
-  return <WorkoutContext value={useStore()}>{children}</WorkoutContext>;
+  const date = useSyncExternalStore(onTabReturn, today);
+  // Extends the session, so people who use the app stay signed in.
+  useEffect(() => void authClient.getSession(), []);
+  return <WorkoutContext value={{ today: date, userId, entries, exercises }}>{children}</WorkoutContext>;
 }
 
 export function useWorkoutStore() {

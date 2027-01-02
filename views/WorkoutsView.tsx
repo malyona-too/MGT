@@ -39,7 +39,7 @@ export function WorkoutsView() {
       </ul>
       <Pager unit="day" step={(count) => day.setDate(addDays(day.date, count))} />
       {day.formOpen && (
-        <WorkoutForm entry={day.editing} exercises={day.exercises} lastEntry={day.lastEntry} save={day.save} remove={day.remove} close={day.closeForm} />
+        <WorkoutForm entry={day.editing} exercises={day.exercises} lastEntry={day.lastEntry} pending={day.pending} save={day.save} remove={day.remove} close={day.closeForm} />
       )}
     </>
   );

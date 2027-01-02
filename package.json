@@ -7,20 +7,24 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc test.ts --outDir node_modules/.cache/test --module commonjs --target es2022 --strict --esModuleInterop --skipLibCheck && node node_modules/.cache/test/test.js"
+    "e2e": "next build && node scripts/e2e.mjs",
+    "setup": "node scripts/setup.mts",
+    "test": "tsc test.ts --outDir node_modules/.cache/test --module commonjs --target es2022 --strict --rewriteRelativeImportExtensions --esModuleInterop --skipLibCheck && node node_modules/.cache/test/test.js"
   },
   "dependencies": {
+    "better-auth": "^1.7.32",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
